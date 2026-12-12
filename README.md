@@ -10,12 +10,28 @@
 
 The brief asks for a platform that helps competitive programming problem setters evaluate their intended solutions and find weaknesses in their test datasets before publication. It should identify plausible incorrect approaches, generate valid inputs that distinguish them from the intended algorithm, compare implementations offline, and reduce failures to small counterexamples. Setters should be able to explain which assumption a test exposes, stress larger inputs, and see which mistakes their suite still misses.
 
+### Where each requirement appears in the website
+
+| Expected capability in PS4 | Where to look | What to verify |
+| --- | --- | --- |
+| Intended solution analysis | **Edit problem**, **Edit solutions**, **Advanced problem rules** | Read the statement alongside the reference implementation. Supply an independent reference to cross-check expected answers. If the two references disagree, the result is inconclusive. |
+| Incorrect approach modelling | **Test case designer**, **Additional candidate programs** | Inspect a proposed misconception, such as treating equality as failure. Include its executable model in scoring or supply your own candidate. The workspace supports a primary candidate and up to seven alternatives. |
+| Targeted adversarial generation | **Show test coverage** | Click a surviving approach to search specifically for an input on which that implementation disagrees with the reference. |
+| Constraint compliance | **More testing options → Advanced problem rules** | The validator decides whether an input is legal. Generated cases and reduction trials pass through validation before they can become evidence. Encode problem-specific constraints here when they differ from the defaults. |
+| Offline differential validation | **Run tests**, **Replay saved survivor audit** | Both programs receive the same input and K. Once the production app is cached, disconnect, reload, and replay to see the outputs computed again. |
+| Failure minimisation | **Find a failing input → Failure analysis** | Compare the original and reduced inputs. The reducer keeps a change only when the smaller input still produces a wrong answer. The result is a reproducible small witness; global minimality is not guaranteed. |
+| Misconception reporting | **Likely student assumptions**, **Failure analysis** | Compare the stated assumption with the expected and actual outputs. For the bundled sliding-window candidate, the window trace lets you step through the decision that missed a qualifying segment. |
+| Stress-testing support | **More testing options → Measure stress cases** | Run arrays of 10, 100, 500, and 1,000 elements. Inspect the verdict and elapsed time at each size. The timing includes reference execution and runtime setup. |
+| Test effectiveness reporting | **Show test coverage**, **Score my tests**, **Compare coverage with tests removed** | Inspect which candidates survive, what an addition changes, and which mistakes would escape if you removed a test. |
+
 ### Judge walkthrough: which wrong solutions still pass?
 
 1. Open **Setter Studio** and choose **Show test coverage**. Each row is one test and each column is one candidate. A fresh workspace includes a sliding-window candidate and a strict-threshold candidate.
 2. Select a column marked **Survives**. The seeded search targets that implementation, reduces a failing input, and shows the expected and returned answers.
 3. Choose **Add failing input to suite**. The matrix reruns every candidate and shows the new detection count beside the previous count.
 4. Once **Offline replay ready** appears, disconnect Wi-Fi, reload the workbench, and select **Replay saved survivor audit**. This restores the pre-addition suite, programs, search settings, and selected candidate from this browser and executes the search again.
+
+On the fresh starter suite, `[2, 2]` lets both candidates pass. Click **Strict threshold · Survives**. For K = 3, the reduced input `[3]` has expected length 1; the strict-threshold candidate checks for a sum *greater than* 3 and returns -1. Adding it moves detection from **0/2 to 1/2**. The sliding-window candidate still passes this particular test. Replaying the saved audit restores **0/2** first, so the judge can reproduce the change. [Offline replay browser test](tests/survivor-replay.mjs)
 
 ## See a weak test become useful
 
@@ -40,6 +56,17 @@ To reproduce this without signing in, open the demo, select **Shortest Qualifyin
 
 Advanced controls support additional candidates, custom JSON validation and generation, an independent reference, custom output comparison, reduction, and stress runs. The browser and official judge execute JavaScript. Official publication uses integer arrays and exact output comparison.
 
+### What happens during a search
+
+1. **Check the existing suite.** A workspace audit first runs the selected candidate on every submitted case. If one already fails, inspect that baseline verdict. New-input search begins when the candidate passes the suite.
+2. **Generate legal inputs.** Under **Search settings**, choose signed values, boundaries near K, duplicates, random arrays, or a mixed strategy. Exhaustive mode enumerates short arrays over -1, 0, and 1. The seed makes generated sequences repeatable; the budget limits trials to between 1 and 5,000. A custom generator can supply inputs for a different domain.
+3. **Execute and compare.** Each JavaScript program runs in a fresh QuickJS context with a memory limit and interrupt deadline. The default checker compares the returned number or string exactly. If the reference fails, the report marks the case inconclusive. A candidate error or timeout has its own verdict.
+4. **Reduce a mismatch.** The default reducer tries deleting array elements and simplifying numeric values. A custom reducer can suggest smaller inputs for another format. The engine reruns each trial and keeps the failure visible. If the search exhausts its budget, a surviving candidate remains a target for another strategy.
+
+**Input contract.** The default local suite accepts 1 to 100 tests. Each input is a nonempty array of up to 1,000 integers between -1,000 and 1,000. Both programs receive the input and the same integer K. For custom JSON, supply a validator and generator. Optional hooks also support a reducer, an independent reference, and an output checker. These local extensions are separate from the integer-array publication format. [Audit and reduction](src/lab/audit.mjs) · [Custom input contracts](src/lab/contracts.mjs)
+
+**Reading the matrix.** A candidate is **Caught** when any row shows a wrong answer and **Survives** when every row is accepted. **Check verdict** directs you to an execution or validation issue. Expand a cell for its evidence. Under **Compare coverage with tests removed**, uncheck rows to preview which candidates would survive; the saved suite remains intact. [Detection matrix](src/platform/SurvivorMatrix.tsx)
+
 ## How recommendations and scoring work
 
 1. **Infer a possible mistake.** The title and statement go to a Supabase Edge Function. Its `gte-small` language model ranks supported misconception families by semantic similarity. Local word matching supplies a fallback. The designer also examines comparisons in the reference for boundary mistakes.
@@ -53,6 +80,19 @@ Advanced controls support additional candidates, custom JSON validation and gene
 | **Publication threshold** | **At least 75 points out of 100.** The server recomputes the score across the cases supplied for publication. | **100** |
 
 With one modeled sliding-window candidate, the first input in the example above scores **10/100**. Adding the second catches that candidate and introduces a second expected output, bringing the suite to **100/100**. Another candidate set can produce a different score for the same inputs. A perfect score covers the configured models; other mistakes may still survive. [Scoring implementation](supabase/functions/judge/score.mjs) · [Recommendation engine](src/lab/quality.mjs)
+
+**Choosing between recommendations.** *Test alone* shows what that input catches by itself. *Suite after addition* measures what it contributes to the tests already present. An individually strong case can add zero points if existing tests already catch the same candidates and cover the same outputs. Use the affected candidate names and the removal preview to decide whether that case earns its place.
+
+## From a setter draft to a student verdict
+
+| Page or action | How it works |
+| --- | --- |
+| **Homepage and audit demo** | Choose one of two public packs, compare the bundled solutions, try a custom array, and add a discovered input to the results table. **Try an example** loads a prepared failure. **Find a failing input** starts a seeded search. |
+| **Private snapshots and review** | In Setter Studio, sign in by email to save a copy of the current problem and programs. Load it later, grant a reviewer access using their account ID, and exchange comments on that snapshot. |
+| **Publish a scored problem** | Public practice releases expose the examples and their expected answers. Official releases also require separate hidden inputs. The server executes the supplied programs, checks test quality, rejects overlaps between public and hidden cases, and records the release when it passes. |
+| **Practice library and solver** | Students filter problems by topic, difficulty or progress, bookmark a problem, edit JavaScript, and run examples. The editor saves drafts on the device. Hints and editorials are available where supplied. History retains up to 20 local practice attempts per problem. For bundled problems with a reference, **Audit this solution in Setter Studio** copies the student's code into a separate setter draft. |
+| **Official judging** | On an eligible problem, a signed-in student submits to the server. The judge executes the code on the official suite and returns a verdict while keeping hidden inputs private. Retrying the same submission ID and payload reuses its recorded verdict. |
+| **Contests and standings** | Open a round to view its dates and problems. A signed-in student can enter an official submission during the round window. Each solved problem earns one point; earlier final acceptance breaks ties. Refresh standings to see recorded results. |
 
 ## Understand student outcomes
 
@@ -77,6 +117,18 @@ The platform flags a potentially easy question when the first-attempt or quick-s
 | Vercel | Static frontend delivery and direct routing to the workbench, practice library, and contests | [Deployment configuration](vercel.json) |
 
 Drafts and practice history are device-local. Completed workspace audits are stored in IndexedDB. After the production service worker caches the app, the local workbench can run offline. Cloud publishing, official judging, and live student metrics require a connection.
+
+### What survives a reload or a network disconnect?
+
+| Artifact | Storage and replay |
+| --- | --- |
+| Editable draft, learner history, bookmarks | Stored in the current browser. Clearing site data removes these local records. |
+| Targeted survivor audit | The browser saves the pre-addition problem, suite, search settings, and selected candidate. **Replay saved survivor audit** restores that state and repeats the search locally. |
+| Completed workspace audit | **Show saved runs** reads reports from IndexedDB. **Download run** exports a format-2 JSON file containing the problem, programs, and configuration. **Open a downloaded run** restores it and reruns the audit. |
+| Public demo replay | The homepage uses its own format-1 export for the two bundled packs. Import it through **Search and replay settings** on the demo page. |
+| Published releases, snapshots, official verdicts, standings | Stored in Supabase. Sign-in, cloud saves, official judging, semantic ranking, and current student statistics use the network. The designer can fall back to local matching offline. |
+
+For an offline demonstration, open the production site online first and wait for **Offline replay ready** after saving a survivor audit. Use the same browser profile for the disconnected replay. [Service worker and cache setup](vite.config.mjs) · [Local audit archive](src/lab/archive.ts)
 
 ## Run locally
 
