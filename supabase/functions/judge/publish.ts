@@ -21,7 +21,13 @@ export async function publish(db,user,payload,response){
        catch{return response({error:'Reference or candidate could not be evaluated on a supplied case'},422)}
      }
      const rating=score(qualityRows,candidates.length);
-     if(!rating.accepted)return response({error:'Suite rejected: '+rating.total+'/100. Minimum 75. Use Score tests to find improvements.'},422);
+     if(!rating.accepted){
+       const missed=candidates.length-rating.caught.length;
+       const reasons=[];
+       if(missed)reasons.push(missed+' of '+candidates.length+' candidate programs still match the reference on every submitted input.');
+       if(rating.variety<20)reasons.push('All tests produce the same expected answer.');
+       return response({error:'Suite rejected at '+rating.total+'/100 (75 required). '+reasons.join(' ')+' Use the test case designer to address these gaps.'},422);
+     }
      const published=await db.rpc('lab_publish_scored',{p_score:rating.total,p_owner:user.id,p_title:title,p_statement:statement,p_k:k,p_samples:answers.slice(0,samples.length),p_hidden:answers.slice(samples.length)});
      if(published.error)throw Error('Publication unavailable');
      return response({id:published.data,score:rating.total});

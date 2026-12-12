@@ -5,6 +5,11 @@ export default function Official({problem,code}:{problem:string,code:string}){
  const [round,setRound]=useState<any>(),[enter,setEnter]=useState(false),[busy,setBusy]=useState(false),[status,setStatus]=useState(''),[board,setBoard]=useState<any[]>([]),[history,setHistory]=useState<any[]>([]);
  const request=useRef({key:'',id:''});
  useEffect(()=>{cloud.from('lab_contests').select('*').order('starts',{ascending:false}).limit(1).maybeSingle().then(({data})=>setRound(data))},[]);
+ useEffect(()=>{
+   let active=true;
+   cloud.auth.getSession().then(({data})=>{if(active&&data.session)void cloud.rpc('lab_mark_problem_open',{p_problem:problem}).then(()=>{})});
+   return()=>{active=false};
+ },[problem]);
  async function standings(){
    const {data,error}=await cloud.rpc('lab_standings',{round_id:round.id});
    if(error){setStatus(error.message);return}

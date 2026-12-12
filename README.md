@@ -92,3 +92,11 @@ The second pack catches a different misconception: duplicate values invalidate t
 Export the replay and import it on another machine. The shared engine recomputes the evidence. Visit the demo link to reproduce this workflow; no account is required.”
 
 Setter Studio includes contextual instructions for running tests, reading verdicts and measurements, interpreting recommendation scores, configuring searches, replaying saved runs, and publishing. The public demo includes an expandable walkthrough beside its results.
+
+## Setter intelligence
+
+The **Test case designer** updates after you edit the statement or reference. Supabase's gte-small embedding model ranks misconception families from the title and statement. A local word matcher works offline. The designer also mutates a comparison in the reference and executes the proposed inputs against the reference, checker, and modeled mistake. Each verified example shows both answers, its individual score, and its effect on the current suite. Add an input or explicitly include the modeled student program in scoring. A hypothesis without a verified witness is labeled accordingly.
+
+**Score my tests** explains surviving candidate programs, limited output variety, repeated inputs, and each test's contribution when removed. The score describes coverage of the configured candidates.
+
+**Student outcomes** uses official server verdicts for the selected release. Acceptance is calculated per submission and first-attempt success per distinct submitting account. Quick solves are measured within ten minutes of the first recorded signed-in open, among eligible timed submitters. Historic verdicts without a suitable start are excluded from timing. For ten or more students, a 95% Wilson lower confidence bound above 60% for first-attempt or quick solves triggers a wider generated-input search. Setters can request it manually. Anonymous practice and local runs do not enter these statistics.

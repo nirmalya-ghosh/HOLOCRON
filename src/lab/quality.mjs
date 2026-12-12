@@ -19,8 +19,7 @@ function priority(point,observations,baseline){
  }
  return gain/Math.max(1,weights)+0.3*(neighbors[0]?.d??1);
 }
-export async function reviewQuality(pack,seed=42,progress=()=>{}){
- validate(pack);
+export function assessCandidates(pack){
  const candidates=[{name:'Primary candidate',source:pack.candidate},...(pack.alternatives||[])];
  if(candidates.length>8||new Set(candidates.map(c=>c.source.trim())).size!==candidates.length)throw Error('Provide 1–8 distinct candidate programs.');
  const names=candidates.map(c=>c.name);
@@ -36,9 +35,14 @@ export async function reviewQuality(pack,seed=42,progress=()=>{}){
    }
    return {input,expected,actual,caught,features:features(input,pack.k)};
  }
+ return {names,observe};
+}
+export async function reviewQuality(pack,seed=42,progress=()=>{}){
+ validate(pack);
+ const {names,observe}=assessCandidates(pack);
  const rows=[];
  for(const input of pack.cases)rows.push(await observe(input));
- const baseline=score(rows,candidates.length), observations=[...rows];
+ const baseline=score(rows,names.length), observations=[...rows];
  const seen=new Set(rows.map(r=>JSON.stringify(r.input))),pool=[];
  let state=seed>>>0;
  const random=n=>{state=(Math.imul(state,1664525)+1013904223)>>>0;return Math.floor(state/4294967296*n)};
@@ -55,10 +59,15 @@ export async function reviewQuality(pack,seed=42,progress=()=>{}){
    pool.sort((a,b)=>priority(b.features,observations,baseline)-priority(a.features,observations,baseline));
    const proposal=pool.splice(i%5===0?random(pool.length):0,1)[0];
    const row=await observe(proposal.input); observations.push(row);
-   const after=score([...rows,row],candidates.length),delta=after.total-baseline.total;
-   if(delta>0)recommendations.push({...row,individual:score([row],candidates.length).total,after:after.total,delta,newlyCaught:row.caught.filter(id=>!baseline.caught.includes(id)),newOutput:after.variety>baseline.variety});
+   const after=score([...rows,row],names.length),delta=after.total-baseline.total;
+   if(delta>0)recommendations.push({...row,individual:score([row],names.length).total,after:after.total,delta,newlyCaught:row.caught.filter(id=>!baseline.caught.includes(id)),newOutput:after.variety>baseline.variety});
    progress(i+1);
  }
  recommendations.sort((a,b)=>b.delta-a.delta||JSON.stringify(a.input).length-JSON.stringify(b.input).length);
- return {quality:true,baseline,names,rows:rows.map(r=>({...r,individual:score([r],names.length).total})),recommendations:recommendations.slice(0,6),evaluated:observations.length-rows.length};
+ return {quality:true,baseline,names,rows:rows.map((r,index)=>{
+   const others=rows.filter((_,i)=>i!==index);
+   return {...r,individual:score([r],names.length).total,
+     contribution:baseline.total-score(others,names.length).total,
+     duplicate:others.some(other=>JSON.stringify(other.input)===JSON.stringify(r.input))};
+ }),recommendations:recommendations.slice(0,6),evaluated:observations.length-rows.length};
 }

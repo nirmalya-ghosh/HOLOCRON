@@ -45,3 +45,12 @@
 
 #workbench .studioActions {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:16px}
 #workbench .studioActions p {font-size:14px;line-height:1.5;margin:8px 0 0;color:#43566d}
+
+#workbench .designerPanel {background:#f8fbff;border:1px solid #c2d3e6;border-radius:10px;padding:clamp(16px,2vw,26px);margin:20px 0}
+#workbench .designerPanel h2 {font-size:22px;margin:0 0 12px}
+#workbench .modelCard {border-top:1px solid #cbd9e7;padding:12px 0}
+#workbench .modelCard summary {font-weight:600;cursor:pointer}
+#workbench .modelCard small {letter-spacing:0;color:#355674}
+#workbench .suggestionRow {display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:10px 0}
+#workbench .suggestionRow code {overflow-wrap:anywhere}
+#workbench .designerPanel .toolbar {margin-top:12px}
