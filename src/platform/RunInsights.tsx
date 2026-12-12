@@ -3,7 +3,7 @@ export default function RunInsights({rows}:{rows:any[]}){
  if(!rows?.length)return null;
  const passed=rows.filter(r=>r.status==='Accepted').length;
  const times=rows.map(r=>r.candidateMs).filter(Number.isFinite),heaps=rows.map(r=>r.heapBytes).filter(Number.isFinite);
- return <section className="runInsights"><h3>Run insights</h3>
+ return <section className="runInsights"><h3>Run insights</h3><p>Open a case to inspect its verdict and measurements. {times.length>0&&"Candidate evaluation adds up the time spent compiling and running the candidate across measured cases. "}{heaps.length>0&&"Heap shows the largest memory reading taken at the end of a measured case."}</p>
  <div className="insightGrid"><div><span>Cases passed</span><b>{passed} / {rows.length}</b></div>
  {times.length>0&&<div><span>Candidate evaluation</span><b>{times.reduce((a,b)=>a+b,0).toFixed(2)} ms</b></div>}
  {heaps.length>0&&<div><span>Largest end-of-case VM heap</span><b>{Math.round(Math.max(...heaps)/1024)} KiB</b></div>}</div>

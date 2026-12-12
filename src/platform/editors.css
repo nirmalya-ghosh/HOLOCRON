@@ -42,3 +42,6 @@
 #workbench .studioFold[open]>summary {margin-bottom:14px}
 #workbench #definition>h2 {margin:0;font-size:1.4rem}
 #workbench #definition>label {margin-bottom:4px}
+
+#workbench .studioActions {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:16px}
+#workbench .studioActions p {font-size:14px;line-height:1.5;margin:8px 0 0;color:#43566d}

@@ -15,3 +15,5 @@
 .demoTools {background:#f7f9fc;border-top:1px solid #d8e1ec;display:grid;gap:0;padding-block:4px}
 .demoTools details {padding:13px 0}.demoTools details+details {border-top:1px solid #dbe4ee}.demoTools summary {font-size:14px;font-weight:600;cursor:pointer}.demoTools label {display:block;margin:12px 0}.demoTools input {margin-left:8px}.demoTools p {font-size:14px}
 @media(max-width:620px){.demoBanner {grid-template-columns:1fr;gap:18px}.demoScore {border-left:0;padding:0;display:flex;align-items:center;gap:10px}.demoScore b {font-size:23px}.demoScore em {font-size:16px}.scoreTrack {width:45px}.demoBody {padding-block:18px}#studio table {min-width:410px}}
+
+.demoBanner .scoreHint {font-size:13px;margin:4px 0 10px}.demoGuide {margin-top:16px}.demoGuide summary {cursor:pointer;font-weight:600}.demoGuide li {margin-block:8px;line-height:1.55}#studio .status:empty {min-height:0;margin:0 0 12px}@media(max-width:620px){.demoScore {flex-wrap:wrap}.demoScore .scoreHint {order:1;flex-basis:100%;margin:0}}

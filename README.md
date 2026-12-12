@@ -90,3 +90,5 @@ Approve the case. The matrix reruns the same algorithms against the strengthened
 The second pack catches a different misconception: duplicate values invalidate taking the second-last sorted position. Change the array and inspect the actual outputs yourself.
 
 Export the replay and import it on another machine. The shared engine recomputes the evidence. Visit the demo link to reproduce this workflow; no account is required.”
+
+Setter Studio includes contextual instructions for running tests, reading verdicts and measurements, interpreting recommendation scores, configuring searches, replaying saved runs, and publishing. The public demo includes an expandable walkthrough beside its results.
