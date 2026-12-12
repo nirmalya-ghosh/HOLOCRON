@@ -4,6 +4,12 @@ CodeMargiN helps competitive programming problem setters find inputs that expose
 
 Use the [setter workbench](https://codemargin.vercel.app/workbench) and [practice library](https://codemargin.vercel.app/practice). See [workbench features, execution and verification](WORKBENCH.md).
 
+## Interface and judging API
+
+The homepage compares a passing baseline with a real failing case. Practice, contests, the audit demo, and Setter Studio share responsive navigation. Studio section links jump to problem definition, evaluation, and publishing.
+
+The judge separates request handling, publication, and submission execution. It enforces a 40,000-byte streaming request limit, rejects malformed JSON and overlapping public and hidden inputs, and returns a conflict if a submission ID is reused with different code, problem or contest. Identical retries return only the original verdict. Each response includes an X-Request-Id for diagnostics.
+
 ## Test quality review
 
 Open Setter Studio and select **Score tests and recommend improvements**. CodeMargiN awards up to 80 points for the fraction of distinct modeled incorrect programs detected and 10 points per distinct reference output (up to 20). Repeated cases earn no extra credit. The passing mark is 75/100. Both official and public practice publication re-execute the supplied cases on the server and reject suites below the threshold.

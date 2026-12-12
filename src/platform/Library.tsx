@@ -3,7 +3,8 @@ import {catalog,Problem,read,statusFor,historyFor} from './catalog';
 import {cloud} from '../lab/cloud';
 import './platform.css';
 
-export function Bar(){return <header className="cpbar"><a className="brand" href="/">◈ CodeMargiN</a><nav><a href="/practice">Problems</a><a href="/workbench">Setter studio</a><a href="/contests">Contests</a><a href="/#studio">Audit demo</a></nav></header>}
+import Bar from './Navigation';
+export {Bar};
 export function useProblems(){
  const [items,setItems]=useState<Problem[]>(catalog),[state,setState]=useState('loading');
  useEffect(()=>{let live=true;cloud.from('lab_releases').select('id,title,statement,k,examples,has_official,quality_score').order('created_at',{ascending:false}).limit(100).then(({data,error})=>{
