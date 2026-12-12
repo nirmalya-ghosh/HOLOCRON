@@ -36,7 +36,7 @@ export default function Workspace(){
   }
   async function action(fn:()=>Promise<void>){try{await fn()}catch(e){setMessage(String(e))}}
   function download(){const u=URL.createObjectURL(new Blob([JSON.stringify(result,null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=u;a.download='audit-replay.json';a.click();setTimeout(()=>URL.revokeObjectURL(u),500)}
-  return <main id="workbench"><header><a className="brand" href="/">◈ Counterexample Lab</a><span>Setter workspace</span><Ready/></header><h1>Problem workspace</h1><p>Define a problem and compare two JavaScript implementations. The default format accepts integer arrays. Advanced settings support custom JSON inputs. Each program defines solve(array, k) and returns a number or a short string.</p>
+  return <main id="workbench"><header><a className="brand" href="/">◈ Caseproof</a><span>Setter workspace</span><Ready/></header><h1>Problem workspace</h1><p>Define a problem and compare two JavaScript implementations. The default format accepts integer arrays. Advanced settings support custom JSON inputs. Each program defines solve(array, k) and returns a number or a short string.</p>
     <fieldset disabled={busy}><legend>Problem and tests</legend>
     <label>Problem title<input value={pack.title} onChange={e=>edit('title',e.target.value)}/></label>
     <label>Statement<textarea value={pack.statement} onChange={e=>edit('statement',e.target.value)}/></label>

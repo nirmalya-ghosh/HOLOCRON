@@ -1,11 +1,13 @@
-# Counterexample Lab
+# Caseproof
 
-Use the [setter workbench](https://counterexample-lab.vercel.app/workbench) and [practice library](https://counterexample-lab.vercel.app/practice). See [workbench features, execution and verification](WORKBENCH.md).
+Caseproof helps competitive programming problem setters find inputs that expose incorrect solutions, reduce them, and add them to a stronger test suite. Built for Holocron Problem Statement 4.
+
+Use the [setter workbench](https://caseproof-holocron.vercel.app/workbench) and [practice library](https://caseproof-holocron.vercel.app/practice). See [workbench features, execution and verification](WORKBENCH.md).
 
 ## Original bundled demo release notes
-Live: https://counterexample-lab.vercel.app
+Live: https://caseproof-holocron.vercel.app
 
-Demo: https://counterexample-lab.vercel.app/#studio
+Demo: https://caseproof-holocron.vercel.app/#studio
 
 Source: https://github.com/nirmalya-ghosh/HOLOCRON
 
