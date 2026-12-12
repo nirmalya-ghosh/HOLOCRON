@@ -1,102 +1,107 @@
-# CodeMargiN
+﻿# CodeMargiN
 
-CodeMargiN helps competitive programming problem setters find inputs that expose incorrect solutions, reduce them, and add them to a stronger test suite. Built for Holocron Problem Statement 4.
+**Find the test case that makes a plausible solution fail.** CodeMargiN is a competitive programming test-design platform built for Holocron Problem Statement 4. Setters can model a mistake, check it against a trusted solution, and see exactly what a new test contributes before publishing. Students can practice in the browser and submit to an official judge.
 
-Use the [setter workbench](https://codemargin.vercel.app/workbench) and [practice library](https://codemargin.vercel.app/practice). See [workbench features, execution and verification](WORKBENCH.md).
+[Try the interactive demo](https://codemargin.vercel.app/#studio) · [Open Setter Studio](https://codemargin.vercel.app/workbench) · [Browse practice problems](https://codemargin.vercel.app/practice) · [View contests](https://codemargin.vercel.app/contests)
 
-## Editors and execution insights
+## See a weak test become useful
 
-Practice and Setter Studio provide editable JavaScript syntax coloring, line numbers, and labeled case results. Local direct runs show passed cases, candidate evaluation time, and the largest measured end-of-case QuickJS heap snapshot when available. Timing includes guest compilation and invocation. Heap snapshots describe the VM at measurement time; they do not measure peak process memory. Submission history summarizes the last 20 locally saved attempts per problem and compares consecutive runs on identical cases.
+The bundled **Shortest Qualifying Segment** problem asks for the shortest contiguous segment whose sum is at least 3. A sliding-window solution assumes that removing the leftmost value always reduces the sum. The first test lets that mistake pass. The second exposes it.
 
-The problem definition and sign-in controls are grouped separately. Blank or malformed sign-in addresses receive inline feedback before an authentication request can be sent.
+| Input | Expected length | Candidate returns | What the setter learns |
+| --- | ---: | ---: | --- |
+| `[2, 2]` | 2 | 2 | Both solutions agree on positive numbers. |
+| `[1, -1, 3]` | 1 | 3 | The final `[3]` qualifies on its own. The candidate overlooks it because of the preceding negative value. |
 
-## Interface and judging API
+To reproduce this without signing in, open the demo, select **Shortest Qualifying Segment**, choose **Try an example**, then **Add to test suite**. The results table shows which solution the new input catches. **Find a failing input** runs a fresh seeded search. [Launch the demo](https://codemargin.vercel.app/#studio)
 
-The homepage compares a passing baseline with a real failing case. Practice, contests, the audit demo, and Setter Studio share responsive navigation. Setter Studio opens on the problem and its test inputs. Choose **Run tests** to compare answers, **Find a failing input** to search for a disagreement, or **Score my tests** to see suggested additions. Editing, advanced settings, saved runs, and publishing open on demand.
+## Design and publish a test suite
 
-The judge separates request handling, publication, and submission execution. It enforces a 40,000-byte streaming request limit, rejects malformed JSON and overlapping public and hidden inputs, and returns a conflict if a submission ID is reused with different code, problem or contest. Identical retries return only the original verdict. Each response includes an X-Request-Id for diagnostics.
+| In Setter Studio | What to do | What you get |
+| --- | --- | --- |
+| **Edit problem** and **Edit solutions** | Describe the task and provide JavaScript reference and candidate implementations of `solve(input, k)`. | A reference that defines the expected output and a candidate whose assumptions you can test. |
+| **Test case designer** | Review the suggested student assumptions. Expand one to inspect the inputs, outputs, and score change. | Execution evidence for each verified example. **Add test** saves the input. **Include this model in scoring** adds the corresponding incorrect program to the scoring candidates. |
+| **Run tests** and **Find a failing input** | Compare the current suite, then search generated inputs for a disagreement. | Per-case verdicts and, when found, a failing input that the reducer tries to simplify. Download the run to replay it. |
+| **Score my tests** | Inspect surviving candidates, repeated inputs, output variety, and the effect of removing each case. | A diagnosis of the suite’s gaps and ranked additions with measured score gains. |
+| **Saved runs and publishing** | Reopen a local run or sign in by email to save a private snapshot, grant review access, or publish a release. | Public examples for practice and optional private inputs for official judging. The server checks the publication score. |
 
-## Test quality review
+Advanced controls support additional candidates, custom JSON validation and generation, an independent reference, custom output comparison, reduction, and stress runs. The browser and official judge execute JavaScript. Official publication uses integer arrays and exact output comparison.
 
-Open Setter Studio and select **Score my tests**. CodeMargiN awards up to 80 points for the fraction of distinct modeled incorrect programs detected and 10 points per distinct reference output (up to 20). Repeated cases earn no extra credit. The passing mark is 75/100. Both official and public practice publication re-execute the supplied cases on the server and reject suites below the threshold.
+## How recommendations and scoring work
 
-A local distance-weighted nearest-neighbor classifier learns from execution outcomes, ranks prospective inputs, and explores up to 40 proposals per review. Each recommendation displays the expected and candidate outputs, individual score, additional candidates detected, projected suite total, and point increase. Adding a recommendation reruns the review against the updated suite. The score depends on the quality of the setter’s candidate programs. No external AI key is required.
+1. **Infer a possible mistake.** The title and statement go to a Supabase Edge Function. Its `gte-small` language model ranks supported misconception families by semantic similarity. Local word matching supplies a fallback. The designer also examines comparisons in the reference for boundary mistakes.
+2. **Verify an example.** A browser worker executes the reference and the proposed incorrect program on candidate inputs. The designer shows both returned values when it finds a disagreement. A hypothesis with no verified example stays labeled as such.
+3. **Look for a better addition.** During a quality review, a distance-weighted nearest-neighbor model uses prior execution results to prioritize up to 40 candidate inputs. Each proposed gain is measured by scoring the suite with the new input included.
 
-## Practice and setter workflows
+| Score component | Calculation | Maximum |
+| --- | --- | ---: |
+| Detection | Round `80 × candidates caught / candidates evaluated`. A candidate counts once when any test exposes a wrong answer. | 80 |
+| Output variety | Add 10 points per distinct expected output, up to two outputs. | 20 |
+| **Publication threshold** | **At least 75 points out of 100.** The server recomputes the score across the cases supplied for publication. | **100** |
 
-- [Problem library](https://codemargin.vercel.app/practice) includes six bundled problems with difficulty, topic, solved status, bookmarks and recent submissions. Community releases appear when connected.
-- The solver offers autosaved JavaScript drafts, examples, custom input, hints, editorials, execution evidence and submission history. The two original problems and setter-published official releases also support the hidden judge. Signed-in setters can publish public examples and a separate private suite. The server computes expected answers before atomically storing the release.
-- **Audit this solution** opens a separate setter draft containing the learner’s exact code. Run an audit to inspect a reduced witness. The bundled sliding-window candidate includes a step-by-step execution trace.
-- Setter Studio includes source-pattern suggestions, exhaustive small-array generation, multi-candidate coverage, and regression previews that identify which candidates survive when a test is removed.
-- [Contests](https://codemargin.vercel.app/contests) reads round schedules and standings from Supabase.
+With one modeled sliding-window candidate, the first input in the example above scores **10/100**. Adding the second catches that candidate and introduces a second expected output, bringing the suite to **100/100**. Another candidate set can produce a different score for the same inputs. A perfect score covers the configured models; other mistakes may still survive. [Scoring implementation](supabase/functions/judge/score.mjs) · [Recommendation engine](src/lab/quality.mjs)
 
-Run the browser workflow check against a production preview with Playwright installed:
+## Understand student outcomes
 
-~~~sh
-npm run build
-npx vite preview --port 4197
-# In a second terminal
-node tests/platform-browser.mjs
-~~~
+The **Student outcomes** panel uses official verdicts for a selected question version. Local practice attempts stay on the device. Each percentage displays its numerator and denominator so the setter can judge the sample size.
 
-Set CASEPROOF_TEST_URL to test another origin and CASEPROOF_BROWSER to select an installed Chromium channel. Practice history and bookmarks are device-local.
+| Metric | What it measures |
+| --- | --- |
+| Accepted submissions | Accepted official submissions divided by all official submissions, including repeat attempts. |
+| First-attempt success | Distinct submitting students whose first official submission was accepted, divided by all distinct submitting students. |
+| Solved within ten minutes | Eligible timed submitters who earned acceptance within ten minutes of their first recorded signed-in problem open. An unsolved attempt enters the denominator once ten minutes have elapsed. Historical submissions without a suitable start time are excluded. |
 
-## Original bundled demo release notes
-Live: https://codemargin.vercel.app
+The platform flags a potentially easy question when the first-attempt or quick-solve group has at least ten students and its 95% Wilson lower confidence bound exceeds 60%. This triggers a broader input search. A setter can also choose **Explore harder cases** manually. [Difficulty assessment](src/platform/Difficulty.tsx) · [Aggregation queries](supabase/migrations/20261212110619_setter_outcomes.sql)
 
-Demo: https://codemargin.vercel.app/#studio
+## Architecture
 
-The demo shows the selected problem, how many incorrect solutions the suite catches, and each returned answer beside the expected answer. Find a failing input or try the example, then add it to update the results. Expand the controls below the table for solution assumptions, custom inputs, random seeds, and replay imports.
+| Layer | Responsibility | Source |
+| --- | --- | --- |
+| React, TypeScript, Vite | Setter Studio, six bundled practice problems, code editors, submission history, contests, and published releases | [Interface](src/platform/) |
+| Web Workers and QuickJS | Isolated program execution, differential testing, test reduction, and recommendation verification | [Runtime and audit engine](src/lab/) |
+| Supabase Edge Functions | Semantic ranking, authenticated publication, private test execution, and retry-safe official verdicts | [Functions](supabase/functions/) |
+| Supabase Postgres and Auth | Email sign-in, private snapshots, release versions, review access, verdicts, standings, and outcome aggregates | [Schema and policies](supabase/migrations/) |
+| Vercel | Static frontend delivery and direct routing to the workbench, practice library, and contests | [Deployment configuration](vercel.json) |
 
-Source: https://github.com/nirmalya-ghosh/HOLOCRON
+Drafts and practice history are device-local. Completed workspace audits are stored in IndexedDB. After the production service worker caches the app, the local workbench can run offline. Cloud publishing, official judging, and live student metrics require a connection.
 
-## Run
-```
+## Run locally
+
+Use Node.js 24 and npm. From a fresh checkout:
+
+```sh
+git clone https://github.com/nirmalya-ghosh/HOLOCRON.git
+cd HOLOCRON
 npm ci
 npm run dev
+```
+
+Open the local URL printed by Vite and visit `/workbench`. The checked-in client points to the hosted CodeMargiN Supabase project. The bundled demo and local execution work without signing in.
+
+### Verify the implementation
+
+```sh
 npm test
 npm run build
 npm run audit -- segment 42
 ```
 
-## Shipped slice
-React + TypeScript/Vite interface → dedicated Web Worker → shared deterministic JavaScript engine → public problem packs. The CLI imports the same engine. Vercel serves static assets. No secrets, database, or account is needed for this slice.
+The test suite checks reference agreement, replay determinism, runtime limits, test scoring, recommendations, and judge request handling. The audit command runs the public demo engine with seed 42 and prints the discovered cases as JSON.
 
-| Capability | Status |
-|---|---|
-| Two public packs, baseline matrix, custom arrays | Working |
-| Seeded search, element-removal shrinking, approve/rerun | Working |
-| JSON export/import | Working; outputs recomputed |
-| Offline engine via CLI | Working |
-| Browser offline cold launch | Not implemented |
-| Learner-written code runtimes | None yet |
-| Private suites, authenticated publishing, official contests | Not implemented |
-| Supabase | Not provisioned; shared persistence is a later slice |
+For browser verification, install Chromium with `npx playwright install chromium`, then serve the production build with `npx vite preview --port 4188`. In a second terminal, set `CASEPROOF_TEST_URL` to `http://localhost:4188` for all three scripts (`export CASEPROOF_TEST_URL=http://localhost:4188` in Bash or `$env:CASEPROOF_TEST_URL='http://localhost:4188'` in PowerShell).
 
-This is a functional audit demo, not the complete platform requested in the brief. Search currently uses a fixed 1,000-case random budget, K=3 and exact scalar comparison. Shrinking removes elements but does not establish global minimality. Replay example is an explicitly labeled fixture. No learner code is evaluated. Import is capped at 50 KB. No official verdicts or standings are claimed.
+```sh
+node tests/platform-browser.mjs
+node tests/workbench-panels.mjs
+node tests/setter-intelligence.mjs
+```
 
-## Verified results
-`npm test`: 8 acceptance fixture assertions, 729 exhaustive six-element oracle cross-checks, deterministic replay and verdict transition pass. Production build passes.
+The intelligence check uses the live ranking service and a simulated high-success cohort to exercise the difficulty trigger. Set `CASEPROOF_BROWSER=msedge` to use an installed Microsoft Edge browser instead of Playwright Chromium.
 
-The positive-only window passes `[2,2]` with output 2 and fails `[1,-1,3]` with output 3 versus reference 1. The strict boundary candidate fails `[3]` with -1 versus 1. Seed 42 discovers and reduces a 7-element case to `[-1,-2,5]` (3 elements), and a 6-element case to `[3]` (1 element). Approving both increases detection from 0/2 to 2/2 known-wrong candidates. These are measured fixture results, not generalized accuracy claims. No end-to-end demo timing has been measured.
+### Deploy a separate instance
 
-## 90-second presentation script
-“This solution passes. But what does that tell us about the tests? On our weak suite, both known-wrong implementations survive. The positive-only window assumes removing the left value decreases the sum. Negative values break that assumption.
+1. Import the repository into Vercel using the Vite preset. The repository specifies `npm run build` and the `dist` output directory.
+2. For an independent backend, create a Supabase project, apply the SQL migrations in filename order, and deploy the `judge` and `assumption-rank` Edge Functions. Match the hosted configuration: both functions handle their own request authentication. The judge validates user sessions; the ranker checks the project publishable key.
+3. Update the project URL and publishable key in the browser client. Configure Supabase email authentication and allow the deployed origin’s `/workbench` redirect for magic-link sign-in. Rebuild the frontend after changing the client configuration. [Browser client](src/lab/cloud.ts) · [Sign-in flow](src/platform/LoginPanel.tsx)
 
-In the Setter Studio demo, click **Find a failing input**. This runs a seeded search locally, cross-checking the reference with a quadratic oracle. Here is the input actually found. The reduced case preserves the discrepancy, and we can compare the expected output with the candidate's actual output.
-
-Approve the case. The matrix reruns the same algorithms against the strengthened suite. The previously accepted implementation now fails. Approve the boundary case too: both known-wrong candidates are detected.
-
-The second pack catches a different misconception: duplicate values invalidate taking the second-last sorted position. Change the array and inspect the actual outputs yourself.
-
-Export the replay and import it on another machine. The shared engine recomputes the evidence. Visit the demo link to reproduce this workflow; no account is required.”
-
-Setter Studio includes contextual instructions for running tests, reading verdicts and measurements, interpreting recommendation scores, configuring searches, replaying saved runs, and publishing. The public demo includes an expandable walkthrough beside its results.
-
-## Setter intelligence
-
-The **Test case designer** updates after you edit the statement or reference. Supabase's gte-small embedding model ranks misconception families from the title and statement. A local word matcher works offline. The designer also mutates a comparison in the reference and executes the proposed inputs against the reference, checker, and modeled mistake. Each verified example shows both answers, its individual score, and its effect on the current suite. Add an input or explicitly include the modeled student program in scoring. A hypothesis without a verified witness is labeled accordingly.
-
-**Score my tests** explains surviving candidate programs, limited output variety, repeated inputs, and each test's contribution when removed. The score describes coverage of the configured candidates.
-
-**Student outcomes** uses official server verdicts for the selected release. Acceptance is calculated per submission and first-attempt success per distinct submitting account. Quick solves are measured within ten minutes of the first recorded signed-in open, among eligible timed submitters. Historic verdicts without a suitable start are excluded from timing. For ten or more students, a 95% Wilson lower confidence bound above 60% for first-attempt or quick solves triggers a wider generated-input search. Setters can request it manually. Anonymous practice and local runs do not enter these statistics.
+[License](LICENSE)
