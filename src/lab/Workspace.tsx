@@ -1,18 +1,19 @@
+import SurvivorMatrix from '../platform/SurvivorMatrix';
 import TestDesigner from '../platform/TestDesigner';
 import Difficulty from '../platform/Difficulty';
 import LoginPanel from '../platform/LoginPanel'; import SourceEditor from '../platform/SourceEditor'; import RunInsights from '../platform/RunInsights';
 import Navigation from '../platform/Navigation';
 import Quality from '../platform/Quality';
 import Publish from '../platform/Publish';
-import {Diagnostics,Regression,Assumptions} from '../platform/Diagnostics';
+import {Diagnostics,Assumptions} from '../platform/Diagnostics';
 import Review from './Review';
 import {archive} from './archive';
 import React,{useEffect,useRef,useState} from 'react';
 import {cloud} from './cloud';
 import reference from './reference.js?raw'; import candidate from './candidate.js?raw';
 
-const initial={title:'Shortest Qualifying Segment',statement:'Return the shortest nonempty segment with sum at least K, or -1.',assumption:'Removing the left value decreases the window sum.',k:3,cases:[[2,2]],reference,candidate};
-type Pack=typeof initial & {alternatives?:{name:string,source:string}[]} & Partial<Record<'validator'|'generator'|'reducer'|'checker'|'oracle',string>>;
+const initial={title:'Shortest Qualifying Segment',statement:'Return the shortest nonempty segment with sum at least K, or -1.',assumption:'Removing the left value decreases the window sum.',k:3,cases:[[2,2]],reference,candidate,alternatives:[{name:'Strict threshold',source:reference.replace('sum >= k','sum > k')}]};
+type Pack=Omit<typeof initial,'alternatives'> & {alternatives?:{name:string,source:string}[]} & Partial<Record<'validator'|'generator'|'reducer'|'checker'|'oracle',string>>;
 const draftId=new URLSearchParams(location.search).get('draft');
 const draftKey=draftId && /^[a-f0-9-]{36}$/.test(draftId)?'cp-audit-'+draftId:'lab-draft-v2';
 function restore():Pack {
@@ -22,6 +23,11 @@ export default function Workspace(){
   const [pack,setPack]=useState(restore),[suite,setSuite]=useState(()=>JSON.stringify(pack.cases)),[custom,setCustom]=useState('[1,-1,3]');
   const [config,setConfig]=useState({seed:42,budget:100,strategy:'mixed'}),[result,setResult]=useState<any>(null),[message,setMessage]=useState(''),[busy,setBusy]=useState(false);
   const [user,setUser]=useState(''),[snapshots,setSnapshots]=useState<any[]>([]);
+  const replayKey=draftKey+'-survivor-audit';
+  const [lastAudit,setLastAudit]=useState(()=>{try{return JSON.parse(localStorage.getItem(replayKey)||'null')}catch{return null}});
+  const [replayIndex,setReplayIndex]=useState<number|null>(null),[previous,setPrevious]=useState<number|null>(null);
+  const [offlineReady,setOfflineReady]=useState(false);
+  useEffect(()=>{let live=true;if('serviceWorker' in navigator)navigator.serviceWorker.ready.then(()=>{if(live)setOfflineReady(true)});return()=>{live=false}},[]);
   const [hard,setHard]=useState(false);
   useEffect(()=>setHard(false),[pack.title,pack.statement,pack.k]);
   const [saved,setSaved]=useState<any[]>([]); const worker=useRef<Worker|null>(null);
@@ -30,7 +36,8 @@ export default function Workspace(){
   function edit(key:keyof Pack,value:any){setPack(old=>({...old,[key]:value}));setResult(null)}
   function open(p:Pack){setPack(p);setSuite(JSON.stringify(p.cases));setResult(null)}
   function stop(){worker.current?.terminate();worker.current=null;setBusy(false)}
-  function launch(mode:string,p=pack,c=config){
+  function launch(mode:string,p=pack,c=config,target:number|null=null,before:number|null=null){
+    setReplayIndex(target);setPrevious(before);
     stop();setMessage('Running…');setResult(null);
     try {
       const input=mode==='custom'?JSON.parse(custom):null;
@@ -55,6 +62,14 @@ export default function Workspace(){
     <label>Statement<textarea value={pack.statement} onChange={e=>edit('statement',e.target.value)}/></label>
     <label>Candidate assumption<input value={pack.assumption} onChange={e=>edit('assumption',e.target.value)}/></label>
     <Assumptions pack={pack} onUse={text=>edit('assumption',text)}/><label>K<input type="number" value={pack.k} onChange={e=>edit('k',Number(e.target.value))}/></label></div></details>
+    <section className="designerPanel"><h2>Which wrong solutions can still pass my tests?</h2>
+    <button className="primary" onClick={()=>launch('matrix')}>Show test coverage</button>
+    {pack.reference===reference&&!(pack.alternatives||[]).length&&<button onClick={()=>edit('alternatives',initial.alternatives)}>Include strict-threshold approach</button>}
+    {lastAudit&&<><button onClick={()=>{open(lastAudit.pack);setConfig(lastAudit.config);launch('matrix',lastAudit.pack,lastAudit.config,lastAudit.index)}}>Replay saved survivor audit</button><p>Replay restores the original test suite and repeats the selected search. {offlineReady?'Offline replay ready.':'Keep this page online while the application caches.'}</p></>}
+    {result?.coverage&&<SurvivorMatrix result={result} pack={pack} config={config} previous={previous} replayIndex={replayIndex}
+    onRemember={index=>{const snapshot={pack,config,index};setLastAudit(snapshot);try{localStorage.setItem(replayKey,JSON.stringify(snapshot))}catch{setMessage('Replay is available in this tab only.')}}}
+    onAdd={(input,before)=>{const next={...pack,cases:[...pack.cases,input]};open(next);launch('matrix',next,config,null,before)}}/>}
+    </section>
     <TestDesigner pack={pack} hard={hard}
       onAdd={input=>open({...pack,cases:[...pack.cases,input]})}
       onUse={name=>edit('assumption',name)}
@@ -78,7 +93,7 @@ export default function Workspace(){
     {(['seed','budget'] as const).map(key=><label key={key}>{key==='seed'?'Random seed':'Inputs to try'}<input type="number" value={config[key]} onChange={e=>setConfig({...config,[key]:Number(e.target.value)})}/></label>)}
     <button onClick={()=>launch('coverage')}>Compare candidate coverage</button><button onClick={()=>launch('stress')}>Measure stress cases</button></div><p>Coverage shows which candidates each test catches. Stress cases compare results and elapsed time on arrays of 10, 100, 500, and 1,000 elements.</p></details></fieldset>
     {busy&&<button onClick={()=>{stop();setMessage('Cancelled')}}>Cancel</button>}<p role="status">{message}</p>
-    {result?.quality&&<Quality result={result} apply={input=>{const next={...pack,cases:[...pack.cases,input]};open(next);launch('quality',next)}}/>}{result?.coverage&&<article><h2>Candidate coverage</h2><p>Read across a row to compare solutions on one input. Open a verdict to inspect it. Approving a suggested input adds it to the suite and updates this table.</p><div className="tablewrap"><table><thead><tr><th>Test</th>{result.names.map((n,i)=><th key={i}>{n}</th>)}</tr></thead><tbody>{result.matrix.map((row,i)=><tr key={i}><td>{JSON.stringify(row.input)}</td>{row.cells.map((cell,j)=><td key={j}><details><summary>{cell.status}</summary><pre>{JSON.stringify(cell,null,2)}</pre></details></td>)}</tr>)}</tbody></table></div><Regression key={JSON.stringify(result.matrix)} result={result}/><h3>Recommended additions</h3>{result.recommendations.length===0&&<p>No new discrepancy within this budget.</p>}{result.recommendations.map((r,i)=><p key={i}>{JSON.stringify(r.input)} detects {r.catches.join(', ')} <button onClick={()=>{const p={...pack,cases:[...pack.cases,r.input]};open(p);launch('coverage',p)}}>Approve and recompute coverage</button></p>)}</article>}
+    {result?.quality&&<Quality result={result} apply={input=>{const next={...pack,cases:[...pack.cases,input]};open(next);launch('quality',next)}}/>}
     {result&&!result.quality&&!result.coverage&&<article><h2>Test results</h2><RunInsights rows={Array.isArray(result)?result:result.baseline}/>
     {result.format&&<><p>{result.checked} generated inputs checked. {result.original ? "Review the original and reduced inputs below. Download run saves the problem and search settings for replay." : "The search found no failing input within this run. Try another strategy or increase the input limit."}</p>{result.original&&<Diagnostics key={JSON.stringify(result.reduced)} pack={pack} result={result}/>}
     {result.reduced?.status==='Wrong answer'&&<button onClick={()=>{const p={...pack,cases:[...pack.cases,result.reduced.input]};open(p);launch('suite',p)}}>Add input and run tests</button>} <button onClick={download}>Download run</button></>}</article>}

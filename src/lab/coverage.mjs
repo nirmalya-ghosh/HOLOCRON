@@ -1,11 +1,16 @@
 import {compare,runAudit} from './audit.mjs';
 
-export async function coverage(pack,config,progress){
+export async function coverage(pack,config,progress,baselineOnly=false){
  const candidates=[{name:'Primary',source:pack.candidate},...(pack.alternatives||[])];
  if(candidates.length>8||!candidates.every(c=>typeof c.name==='string'&&typeof c.source==='string'))throw Error('Use at most eight named candidates');
  const rows=[], proposals=new Map();
  for(const [i,c] of candidates.entries()){
    const variant={...pack,candidate:c.source};
+   if(baselineOnly){
+     const column=[];
+     for(const input of pack.cases)column.push(await compare(variant,input));
+     rows.push(column);continue;
+   }
    const report=await runAudit(variant,config,n=>progress(c.name+' · '+n));
    rows.push(report.baseline);
    if(report.reduced?.status==='Wrong answer')proposals.set(JSON.stringify(report.reduced.input),report.reduced.input);

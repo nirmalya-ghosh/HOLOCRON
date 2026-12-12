@@ -4,6 +4,19 @@
 
 [Try the interactive demo](https://codemargin.vercel.app/#studio) · [Open Setter Studio](https://codemargin.vercel.app/workbench) · [Browse practice problems](https://codemargin.vercel.app/practice) · [View contests](https://codemargin.vercel.app/contests)
 
+## Holocron Problem Statement 4
+
+**Adversarial Test Design and Offline Solution Validation Framework**
+
+The brief asks for a platform that helps competitive programming problem setters evaluate their intended solutions and find weaknesses in their test datasets before publication. It should identify plausible incorrect approaches, generate valid inputs that distinguish them from the intended algorithm, compare implementations offline, and reduce failures to small counterexamples. Setters should be able to explain which assumption a test exposes, stress larger inputs, and see which mistakes their suite still misses.
+
+### Judge walkthrough: which wrong solutions still pass?
+
+1. Open **Setter Studio** and choose **Show test coverage**. Each row is one test and each column is one candidate. A fresh workspace includes a sliding-window candidate and a strict-threshold candidate.
+2. Select a column marked **Survives**. The seeded search targets that implementation, reduces a failing input, and shows the expected and returned answers.
+3. Choose **Add failing input to suite**. The matrix reruns every candidate and shows the new detection count beside the previous count.
+4. Once **Offline replay ready** appears, disconnect Wi-Fi, reload the workbench, and select **Replay saved survivor audit**. This restores the pre-addition suite, programs, search settings, and selected candidate from this browser and executes the search again.
+
 ## See a weak test become useful
 
 The bundled **Shortest Qualifying Segment** problem asks for the shortest contiguous segment whose sum is at least 3. A sliding-window solution assumes that removing the leftmost value always reduces the sum. The first test lets that mistake pass. The second exposes it.
@@ -88,12 +101,13 @@ npm run audit -- segment 42
 
 The test suite checks reference agreement, replay determinism, runtime limits, test scoring, recommendations, and judge request handling. The audit command runs the public demo engine with seed 42 and prints the discovered cases as JSON.
 
-For browser verification, install Chromium with `npx playwright install chromium`, then serve the production build with `npx vite preview --port 4188`. In a second terminal, set `CASEPROOF_TEST_URL` to `http://localhost:4188` for all three scripts (`export CASEPROOF_TEST_URL=http://localhost:4188` in Bash or `$env:CASEPROOF_TEST_URL='http://localhost:4188'` in PowerShell).
+For browser verification, install Chromium with `npx playwright install chromium`, then serve the production build with `npx vite preview --port 4188`. In a second terminal, set `CASEPROOF_TEST_URL` to `http://localhost:4188` for all browser scripts (`export CASEPROOF_TEST_URL=http://localhost:4188` in Bash or `$env:CASEPROOF_TEST_URL='http://localhost:4188'` in PowerShell).
 
 ```sh
 node tests/platform-browser.mjs
 node tests/workbench-panels.mjs
 node tests/setter-intelligence.mjs
+node tests/survivor-replay.mjs
 ```
 
 The intelligence check uses the live ranking service and a simulated high-success cohort to exercise the difficulty trigger. Set `CASEPROOF_BROWSER=msedge` to use an installed Microsoft Edge browser instead of Playwright Chromium.
