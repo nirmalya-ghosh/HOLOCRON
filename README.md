@@ -104,4 +104,6 @@ The intelligence check uses the live ranking service and a simulated high-succes
 2. For an independent backend, create a Supabase project, apply the SQL migrations in filename order, and deploy the `judge` and `assumption-rank` Edge Functions. Match the hosted configuration: both functions handle their own request authentication. The judge validates user sessions; the ranker checks the project publishable key.
 3. Update the project URL and publishable key in the browser client. Configure Supabase email authentication and allow the deployed origin’s `/workbench` redirect for magic-link sign-in. Rebuild the frontend after changing the client configuration. [Browser client](src/lab/cloud.ts) · [Sign-in flow](src/platform/LoginPanel.tsx)
 
+The browser tab uses the same CM monogram as the navigation, with a 32 px PNG and a multi-size [favicon](public/favicon.ico).
+
 [License](LICENSE)

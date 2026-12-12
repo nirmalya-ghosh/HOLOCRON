@@ -8,7 +8,7 @@ export default defineConfig({
     const version=createHash('sha256').update(assets.join()+(await readFile('dist/index.html','utf8'))).digest('hex').slice(0,16);
     await writeFile('dist/sw.js',`
 const name='counterexample-'+${JSON.stringify(version)};
-const paths=${JSON.stringify(['/index.html',...assets])};
+const paths=${JSON.stringify(['/index.html','/favicon.ico','/codemargin-tab-32.png',...assets])};
 self.oninstall=e=>e.waitUntil(caches.open(name).then(c=>c.addAll(paths)).then(()=>self.skipWaiting()));
 self.onactivate=e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('counterexample-')&&k!==name).map(k=>caches.delete(k)))).then(()=>self.clients.claim()));
 self.onfetch=e=>{
