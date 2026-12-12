@@ -1,3 +1,4 @@
+import mark from '../assets/codemargin-mark.svg';
 import React from 'react';
 
 const destinations = [
@@ -9,7 +10,7 @@ const destinations = [
 
 export default function Navigation() {
   return <header className="navigation">
-    <a href="/" className="wordmark" aria-label="CodeMargiN home"><span className="brandMark" aria-hidden="true">∕∕</span>CodeMargiN</a>
+    <a href="/" className="wordmark" aria-label="CodeMargiN home"><img className="brandMark" src={mark} alt="" width="33" height="33"/>CodeMargiN</a>
     <nav aria-label="Primary navigation">
       {destinations.map(([label, href]) => <a key={href} href={href}
         aria-current={location.pathname === href ? 'page' : undefined}>{label}</a>)}

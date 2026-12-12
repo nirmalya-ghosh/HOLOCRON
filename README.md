@@ -1,4 +1,4 @@
-﻿# CodeMargiN
+﻿# <img src="src/assets/codemargin-mark.svg" width="36" height="36" alt=""> CodeMargiN
 
 **Find the test case that makes a plausible solution fail.** CodeMargiN is a competitive programming test-design platform built for Holocron Problem Statement 4. Setters can model a mistake, check it against a trusted solution, and see exactly what a new test contributes before publishing. Students can practice in the browser and submit to an official judge.
 

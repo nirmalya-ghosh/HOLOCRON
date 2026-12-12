@@ -14,7 +14,7 @@ h1,h2,h3,h4,.wordmark { font-family:'Space Grotesk','Segoe UI',sans-serif; color
 main,.platform,#workbench { max-width:1440px; margin-inline:auto; padding-inline:clamp(16px,5vw,76px); }
 .navigation { height:auto; min-height:68px; display:flex; align-items:center; justify-content:space-between; gap:20px; padding:12px clamp(16px,5vw,76px); background:#fff; border-bottom:1px solid var(--line); }
 .wordmark { display:inline-flex; align-items:center; gap:10px; font-size:23px; font-weight:700; letter-spacing:-1.2px; }
-.brandMark { display:grid; place-items:center; width:33px; height:33px; color:white; background:var(--blue); border-radius:8px; font:bold 24px/1 monospace; letter-spacing:-5px; padding-right:4px; }
+.brandMark { display:block; width:33px; height:33px; flex:none; }
 .navigation nav,.introActions,.sectionNav { display:flex; align-items:center; flex-wrap:wrap; gap:10px; }
 .navigation nav a,.sectionNav a { display:inline-flex; padding:9px 12px; border-radius:6px; font-weight:600; color:var(--subtle); }
 .navigation nav a:hover,.navigation nav a[aria-current],.sectionNav a:hover { color:var(--blue); background:#e9effb; }
