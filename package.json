@@ -4,7 +4,7 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "test": "node test.mjs",
+    "test": "node test.mjs && node test-workspace.mjs",
     "dev": "vite",
     "build": "vite build",
     "audit": "node cli.mjs"
@@ -22,10 +22,15 @@
   },
   "homepage": "https://github.com/nirmalya-ghosh/HOLOCRON#readme",
   "dependencies": {
+    "@jitl/quickjs-singlefile-cjs-release-sync": "^0.32.0",
+    "@jitl/quickjs-wasmfile-release-sync": "^0.32.0",
+    "@supabase/supabase-js": "^2.120.0",
+    "quickjs-emscripten": "^0.32.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },
   "devDependencies": {
+    "@playwright/test": "^1.66.0",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
     "typescript": "^7.0.2",
