@@ -4,6 +4,25 @@ Caseproof helps competitive programming problem setters find inputs that expose 
 
 Use the [setter workbench](https://caseproof-holocron.vercel.app/workbench) and [practice library](https://caseproof-holocron.vercel.app/practice). See [workbench features, execution and verification](WORKBENCH.md).
 
+## Practice and setter workflows
+
+- [Problem library](https://caseproof-holocron.vercel.app/practice) includes six bundled problems with difficulty, topic, solved status, bookmarks and recent submissions. Community releases appear when connected.
+- The solver offers autosaved JavaScript drafts, examples, custom input, hints, editorials, execution evidence and submission history. The two original problems and setter-published official releases also support the hidden judge. Signed-in setters can publish public examples and a separate private suite. The server computes expected answers before atomically storing the release.
+- **Audit this solution** opens a separate setter draft containing the learner’s exact code. Run an audit to inspect a reduced witness. The bundled sliding-window candidate includes a step-by-step execution trace.
+- Setter Studio includes source-pattern suggestions, exhaustive small-array generation, multi-candidate coverage, and regression previews that identify which candidates survive when a test is removed.
+- [Contests](https://caseproof-holocron.vercel.app/contests) reads round schedules and standings from Supabase.
+
+Run the browser workflow check against a production preview with Playwright installed:
+
+~~~sh
+npm run build
+npx vite preview --port 4197
+# In a second terminal
+node tests/platform-browser.mjs
+~~~
+
+Set CASEPROOF_TEST_URL to test another origin and CASEPROOF_BROWSER to select an installed Chromium channel. Practice history and bookmarks are device-local.
+
 ## Original bundled demo release notes
 Live: https://caseproof-holocron.vercel.app
 

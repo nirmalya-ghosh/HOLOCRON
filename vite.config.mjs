@@ -14,7 +14,7 @@ self.onactivate=e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(
 self.onfetch=e=>{
   const url=new URL(e.request.url);
   if(url.origin!==location.origin||e.request.method!=='GET')return;
-  if(e.request.mode==='navigate'&&['/','/workbench','/practice'].includes(url.pathname)){e.respondWith(caches.open(name).then(c=>c.match('/index.html')));return}
+  if(e.request.mode==='navigate'&&['/','/workbench','/practice','/contests'].includes(url.pathname)){e.respondWith(caches.open(name).then(c=>c.match('/index.html')));return}
   if(paths.includes(url.pathname))e.respondWith(caches.open(name).then(c=>c.match(url.pathname)).then(hit=>hit||fetch(e.request)));
 };`);
   }}]

@@ -1,1 +1,19 @@
-{"framework":"vite","buildCommand":"npm run build","outputDirectory":"dist","rewrites":[{"source":"/workbench","destination":"/index.html"},{"source":"/practice","destination":"/index.html"}]}
+{
+  "framework": "vite",
+  "buildCommand": "npm run build",
+  "outputDirectory": "dist",
+  "rewrites": [
+    {
+      "source": "/workbench",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/practice",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/contests",
+      "destination": "/index.html"
+    }
+  ]
+}

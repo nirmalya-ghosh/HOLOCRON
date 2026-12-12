@@ -31,7 +31,11 @@ export async function runAudit(pack,config,progress=()=>{}) {
   if(baseline.some(row=>row.status!=='Accepted')) return report;
   for(let i=0;i<budget;i++){
     const pivot=1+random(5);
-    const shapes={signed:[pivot,-pivot,pack.k],boundary:[pack.k+i%3-1],duplicates:[pivot-1,pivot,pivot],random:Array.from({length:1+random(12)},()=>random(15)-6)};
+    // Enumerate shorter arrays first over {-1,0,1}; each array occurs once.
+    let index=i,length=1,count=3;
+    while(index>=count){index-=count;length++;count*=3}
+    const exhaustive=Array.from({length},()=>{const digit=index%3;index=Math.floor(index/3);return digit-1});
+    const shapes={signed:[pivot,-pivot,pack.k],boundary:[pack.k+i%3-1],duplicates:[pivot-1,pivot,pivot],random:Array.from({length:1+random(12)},()=>random(15)-6),exhaustive};
     const input=pack.generator?JSON.parse(await execute(pack.generator,{index:i,seed,state},pack.k)):shapes[strategy==='mixed'?Object.keys(shapes)[i%4]:strategy];
     if(input===undefined) throw Error('Unknown strategy');
     if (!await eligible(pack,input,valid)) continue;

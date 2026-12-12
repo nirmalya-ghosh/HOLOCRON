@@ -11,10 +11,25 @@ Deno.serve(async req=>{
    if(!user)return response({error:'Sign in required'},401);
    const body=await req.text();
    if(body.length>40000)return response({error:'Submission too large'},413);
-   const {id,problem,code,contest}=JSON.parse(body);
+   const payload=JSON.parse(body);
+   if(payload.action==='publish'){
+     const {title,statement,k,reference,samples,hidden}=payload;
+     const valid=(a)=>Array.isArray(a)&&a.length>0&&a.length<=1000&&a.every(n=>Number.isInteger(n)&&Math.abs(n)<=1000);
+     if(typeof title!=='string'||!title.trim()||title.length>200||typeof statement!=='string'||typeof reference!=='string'||reference.length>32000||!Number.isInteger(k)||Math.abs(k)>1000000||![samples,hidden].every(group=>Array.isArray(group)&&group.length>0&&group.length<=30&&group.every(valid)))return response({error:'Invalid publication'},400);
+     const answers=[];
+     for(const input of [...samples,...hidden]){
+       try{answers.push({input,expected:await execute(reference,input,k)})}
+       catch{return response({error:'Reference failed on a supplied case'},422)}
+     }
+     const published=await db.rpc('lab_publish_suite',{p_owner:user.id,p_title:title,p_statement:statement,p_k:k,p_samples:answers.slice(0,samples.length),p_hidden:answers.slice(samples.length)});
+     if(published.error)throw Error('Publication unavailable');
+     return response({id:published.data});
+   }
+   const {id,problem,code,contest}=payload;
    if(typeof code!=='string'||code.length>32000||!/^[-a-f0-9]{36}$/i.test(id))return response({error:'Invalid submission'},400);
    const prior=await db.from('lab_verdicts').select('verdict').eq('user_id',user.id).eq('id',id).maybeSingle();
    if(prior.data)return response(prior.data);
+   if(contest && !['segment-v1','distinct-v1'].includes(problem))return response({error:'Problem is outside this round'},400);
    if(contest){
      const {data:round}=await db.from('lab_contests').select('starts,ends').eq('id',contest).single();
      if(!round||Date.now()<Date.parse(round.starts)||Date.now()>=Date.parse(round.ends))return response({error:'Round is closed'},409);

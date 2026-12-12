@@ -25,7 +25,7 @@ export default function Official({problem,code}:{problem:string,code:string}){
      if(!error)setHistory(rows||[]);
    }catch(e){setStatus(String(e))}finally{setBusy(false)}
  }
- return <fieldset><legend>Official judging</legend>{round&&<><h3>{round.title}</h3><p>{new Date(round.starts).toLocaleString()} – {new Date(round.ends).toLocaleString()}</p><label><input type="checkbox" checked={enter} onChange={e=>setEnter(e.target.checked)}/> Enter submission in this round</label><p>First accepted submission per problem earns one point. Earlier final acceptance wins ties. Leave the round unchecked for upsolving.</p><button onClick={standings}>Refresh standings</button><ol>{board.map(r=><li key={r.entrant}>{r.entrant} · {r.solved} solved</li>)}</ol></>}
+ return <fieldset><legend>Official judging</legend>{round&&['segment-v1','distinct-v1'].includes(problem)&&<><h3>{round.title}</h3><p>{new Date(round.starts).toLocaleString()} – {new Date(round.ends).toLocaleString()}</p><label><input type="checkbox" checked={enter} onChange={e=>setEnter(e.target.checked)}/> Enter submission in this round</label><p>First accepted submission per problem earns one point. Earlier final acceptance wins ties. Leave the round unchecked for upsolving.</p><button onClick={standings}>Refresh standings</button><ol>{board.map(r=><li key={r.entrant}>{r.entrant} · {r.solved} solved</li>)}</ol></>}
  <button disabled={busy} onClick={submit}>Submit to official suite</button><p role="status">{status}</p>{history.map(r=><p key={r.id}>{r.problem} · {r.verdict} · {new Date(r.submitted).toLocaleString()}</p>)}</fieldset>;
 }
 
