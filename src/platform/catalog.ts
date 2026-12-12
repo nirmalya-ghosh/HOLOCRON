@@ -1,7 +1,7 @@
 import reference from '../lab/reference.js?raw';
 
 export type Problem = {
- has_official?:boolean; id:string; title:string; difficulty:string; topic:string; statement:string; k:number;
+ quality_score?:number; has_official?:boolean; id:string; title:string; difficulty:string; topic:string; statement:string; k:number;
  examples:{input:number[],expected:number|string}[]; reference?:string; hints:string[]; editorial:string;
 };
 function problem(id:string,title:string,difficulty:string,topic:string,statement:string,k:number,

@@ -1,6 +1,6 @@
-# Caseproof workspaces
+# CodeMargiN workspaces
 
-Open [the setter workbench](https://caseproof-holocron.vercel.app/workbench) to edit a problem and its reference and candidate functions. Both receive the same input and K. Start with Run baseline suite, then Run audit. Open the evidence, export the replay before approving, then approve and rerun. Replay embeds both programs, cases, hooks, seed and budget. IndexedDB stores completed audit reports.
+Open [the setter workbench](https://codemargin.vercel.app/workbench) to edit a problem and its reference and candidate functions. Both receive the same input and K. Start with Run baseline suite, then Run audit. Open the evidence, export the replay before approving, then approve and rerun. Replay embeds both programs, cases, hooks, seed and budget. IndexedDB stores completed audit reports.
 
 The default pack uses integer arrays. Advanced rules accept custom JSON inputs. Supply a validator and generator for another domain. An optional independent oracle can mark disagreements inconclusive. The checker may implement token comparison or numeric tolerance. A custom reducer returns JSON-encoded smaller inputs. The stress button uses arrays at four sizes and reports measured elapsed time including runtime setup.
 
@@ -14,7 +14,7 @@ npm run build
 node audit-pack.mjs exported-replay.json
 ```
 
-[Practice](https://caseproof-holocron.vercel.app/practice) stores local draft code and the last 20 submissions per problem. Private snapshots require Supabase sign-in. Publishing explicitly shares an immutable list of public practice inputs and expected answers. Official judging for the two flagship packs uses a Supabase Edge Function. It checks the user token, loads a private versioned suite, executes submitted JavaScript, and records one verdict per submission ID. A contest entry is an official submission during the round window. Standings count accepted problems and use earliest final acceptance as the tie break.
+[Practice](https://codemargin.vercel.app/practice) stores local draft code and the last 20 submissions per problem. Private snapshots require Supabase sign-in. Publishing explicitly shares an immutable list of public practice inputs and expected answers. Official judging for the two flagship packs uses a Supabase Edge Function. It checks the user token, loads a private versioned suite, executes submitted JavaScript, and records one verdict per submission ID. A contest entry is an official submission during the round window. Standings count accepted problems and use earliest final acceptance as the tie break.
 
 Native CLI support requires Docker and locally installed images. Pull python:3.12-alpine and gcc:14 before going offline. Run `node native-runner.mjs native-pack.json`. A native pack contains reference and candidate objects with language (python or cpp) and source fields, plus inputs containing stdin strings. Execution uses a read-only container, disabled network, limited memory, CPU, processes, output and wall time. Docker runtime execution was unavailable on the development host. Browser and official judging support JavaScript.
 

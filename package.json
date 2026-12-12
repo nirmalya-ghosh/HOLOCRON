@@ -1,10 +1,10 @@
 {
-  "name": "caseproof",
+  "name": "codemargin",
   "version": "1.0.0",
   "description": "",
   "main": "index.js",
   "scripts": {
-    "test": "node test.mjs && node test-workspace.mjs",
+    "test": "node test.mjs && node test-workspace.mjs && node tests/quality.mjs",
     "dev": "vite",
     "build": "vite build",
     "audit": "node cli.mjs"

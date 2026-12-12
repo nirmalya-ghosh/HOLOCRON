@@ -1,16 +1,22 @@
-# Caseproof
+# CodeMargiN
 
-Caseproof helps competitive programming problem setters find inputs that expose incorrect solutions, reduce them, and add them to a stronger test suite. Built for Holocron Problem Statement 4.
+CodeMargiN helps competitive programming problem setters find inputs that expose incorrect solutions, reduce them, and add them to a stronger test suite. Built for Holocron Problem Statement 4.
 
-Use the [setter workbench](https://caseproof-holocron.vercel.app/workbench) and [practice library](https://caseproof-holocron.vercel.app/practice). See [workbench features, execution and verification](WORKBENCH.md).
+Use the [setter workbench](https://codemargin.vercel.app/workbench) and [practice library](https://codemargin.vercel.app/practice). See [workbench features, execution and verification](WORKBENCH.md).
+
+## Test quality review
+
+Open Setter Studio and select **Score tests and recommend improvements**. CodeMargiN awards up to 80 points for the fraction of distinct modeled incorrect programs detected and 10 points per distinct reference output (up to 20). Repeated cases earn no extra credit. The passing mark is 75/100. Both official and public practice publication re-execute the supplied cases on the server and reject suites below the threshold.
+
+A local distance-weighted nearest-neighbor classifier learns from execution outcomes, ranks prospective inputs, and explores up to 40 proposals per review. Each recommendation displays the expected and candidate outputs, individual score, additional candidates detected, projected suite total, and point increase. Adding a recommendation reruns the review against the updated suite. The score depends on the quality of the setter’s candidate programs. No external AI key is required.
 
 ## Practice and setter workflows
 
-- [Problem library](https://caseproof-holocron.vercel.app/practice) includes six bundled problems with difficulty, topic, solved status, bookmarks and recent submissions. Community releases appear when connected.
+- [Problem library](https://codemargin.vercel.app/practice) includes six bundled problems with difficulty, topic, solved status, bookmarks and recent submissions. Community releases appear when connected.
 - The solver offers autosaved JavaScript drafts, examples, custom input, hints, editorials, execution evidence and submission history. The two original problems and setter-published official releases also support the hidden judge. Signed-in setters can publish public examples and a separate private suite. The server computes expected answers before atomically storing the release.
 - **Audit this solution** opens a separate setter draft containing the learner’s exact code. Run an audit to inspect a reduced witness. The bundled sliding-window candidate includes a step-by-step execution trace.
 - Setter Studio includes source-pattern suggestions, exhaustive small-array generation, multi-candidate coverage, and regression previews that identify which candidates survive when a test is removed.
-- [Contests](https://caseproof-holocron.vercel.app/contests) reads round schedules and standings from Supabase.
+- [Contests](https://codemargin.vercel.app/contests) reads round schedules and standings from Supabase.
 
 Run the browser workflow check against a production preview with Playwright installed:
 
@@ -24,9 +30,9 @@ node tests/platform-browser.mjs
 Set CASEPROOF_TEST_URL to test another origin and CASEPROOF_BROWSER to select an installed Chromium channel. Practice history and bookmarks are device-local.
 
 ## Original bundled demo release notes
-Live: https://caseproof-holocron.vercel.app
+Live: https://codemargin.vercel.app
 
-Demo: https://caseproof-holocron.vercel.app/#studio
+Demo: https://codemargin.vercel.app/#studio
 
 Source: https://github.com/nirmalya-ghosh/HOLOCRON
 
