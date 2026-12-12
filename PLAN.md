@@ -1,0 +1,1 @@
+Implement shared deterministic audit engine, two packs, worker execution, matrix, shrinking and replay. Build React studio. Verify fixtures and production build. Deploy through Vercel and record real URL. Later slices: isolated learner runtime, authenticated publishing and official contests. Never represent local demo results as official submissions.
