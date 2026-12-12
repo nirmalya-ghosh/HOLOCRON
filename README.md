@@ -46,6 +46,8 @@ Live: https://codemargin.vercel.app
 
 Demo: https://codemargin.vercel.app/#studio
 
+The demo shows the selected problem, how many incorrect solutions the suite catches, and each returned answer beside the expected answer. Find a failing input or try the example, then add it to update the results. Expand the controls below the table for solution assumptions, custom inputs, random seeds, and replay imports.
+
 Source: https://github.com/nirmalya-ghosh/HOLOCRON
 
 ## Run
@@ -81,7 +83,7 @@ The positive-only window passes `[2,2]` with output 2 and fails `[1,-1,3]` with 
 ## 90-second presentation script
 “This solution passes. But what does that tell us about the tests? On our weak suite, both known-wrong implementations survive. The positive-only window assumes removing the left value decreases the sum. Negative values break that assumption.
 
-Click Discover a case. This runs a seeded search locally, cross-checking the reference with a quadratic oracle. Here is the input actually found. The reduced case preserves the discrepancy, and we can compare the expected output with the candidate's actual output.
+In the Setter Studio demo, click **Find a failing input**. This runs a seeded search locally, cross-checking the reference with a quadratic oracle. Here is the input actually found. The reduced case preserves the discrepancy, and we can compare the expected output with the candidate's actual output.
 
 Approve the case. The matrix reruns the same algorithms against the strengthened suite. The previously accepted implementation now fails. Approve the boundary case too: both known-wrong candidates are detected.
 
