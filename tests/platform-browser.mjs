@@ -22,10 +22,11 @@ try{
  await page.getByRole('button',{name:'Run input',exact:true}).click();
  await page.getByRole('status').filter({hasText:'Accepted'}).first().waitFor();
  await page.getByText('Audit this solution in Setter Studio').click();
- await page.getByRole('button',{name:'Run audit',exact:true}).click();
+ await page.getByRole('button',{name:'Find a failing input',exact:true}).click();
  await page.getByRole('heading',{name:'Window trace'}).waitFor();
- await page.getByRole('button',{name:'Approve and rerun',exact:true}).click();
+ await page.getByRole('button',{name:'Add input and run tests',exact:true}).click();
  await page.locator('.caseDetail.issue summary').filter({hasText:'Wrong answer'}).first().waitFor();
+ await page.getByText('More testing options',{exact:true}).click();
  await page.getByRole('button',{name:'Compare candidate coverage'}).click();
  await page.getByText('Compare coverage with tests removed').click();
  await page.getByRole('checkbox').last().uncheck();

@@ -12,13 +12,13 @@ The problem definition and sign-in controls are grouped separately. Blank or mal
 
 ## Interface and judging API
 
-The homepage compares a passing baseline with a real failing case. Practice, contests, the audit demo, and Setter Studio share responsive navigation. Studio section links jump to problem definition, evaluation, and publishing.
+The homepage compares a passing baseline with a real failing case. Practice, contests, the audit demo, and Setter Studio share responsive navigation. Setter Studio opens on the problem and its test inputs. Choose **Run tests** to compare answers, **Find a failing input** to search for a disagreement, or **Score my tests** to see suggested additions. Editing, advanced settings, saved runs, and publishing open on demand.
 
 The judge separates request handling, publication, and submission execution. It enforces a 40,000-byte streaming request limit, rejects malformed JSON and overlapping public and hidden inputs, and returns a conflict if a submission ID is reused with different code, problem or contest. Identical retries return only the original verdict. Each response includes an X-Request-Id for diagnostics.
 
 ## Test quality review
 
-Open Setter Studio and select **Score tests and recommend improvements**. CodeMargiN awards up to 80 points for the fraction of distinct modeled incorrect programs detected and 10 points per distinct reference output (up to 20). Repeated cases earn no extra credit. The passing mark is 75/100. Both official and public practice publication re-execute the supplied cases on the server and reject suites below the threshold.
+Open Setter Studio and select **Score my tests**. CodeMargiN awards up to 80 points for the fraction of distinct modeled incorrect programs detected and 10 points per distinct reference output (up to 20). Repeated cases earn no extra credit. The passing mark is 75/100. Both official and public practice publication re-execute the supplied cases on the server and reject suites below the threshold.
 
 A local distance-weighted nearest-neighbor classifier learns from execution outcomes, ranks prospective inputs, and explores up to 40 proposals per review. Each recommendation displays the expected and candidate outputs, individual score, additional candidates detected, projected suite total, and point increase. Adding a recommendation reruns the review against the updated suite. The score depends on the quality of the setter’s candidate programs. No external AI key is required.
 

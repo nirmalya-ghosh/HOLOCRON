@@ -9,7 +9,7 @@
 .definitionGrid>label:nth-child(3){grid-column:1;grid-row:3}
 .definitionGrid>details{grid-column:1/-1;grid-row:4}
 .definitionGrid>label:nth-child(5){grid-column:2;grid-row:1}
-.definitionGrid>label:last-child{grid-column:2;grid-row:3}
+
 .definitionGrid textarea{min-height:76px}
 .programPair {gap:16px}.programPair>div,.sourceBox,.sourceSurface{min-width:0}
 .sourceBox,.archivedCode{border-radius:10px;border:1px solid #344965;background:#101c2e;color:#dfebff;overflow:hidden}
@@ -35,3 +35,10 @@
 @media(max-width:760px){.definitionGrid{display:flex;flex-direction:column}.programPair{grid-template-columns:minmax(0,1fr)}.lineRail,.sourceInput,.highlightLayer{font-size:13px!important}}
 @media(forced-colors:active){.highlightLayer{visibility:hidden}#workbench .sourceBox textarea.sourceInput,.editorPanel .sourceBox textarea.sourceInput{-webkit-text-fill-color:CanvasText;color:CanvasText;caret-color:CanvasText}}
 .qualityTrack{height:12px;margin:18px 0;background:#e0e8f2;border-radius:6px;position:relative}.qualityTrack span{display:block;height:100%;border-radius:6px;background:#335fc6}.qualityTrack i{position:absolute;top:-4px;height:20px;width:2px;background:#213653}
+
+#workbench .studioActions {display:flex;flex-wrap:wrap;gap:10px;margin:18px 0 24px}
+#workbench .studioFold {border-top:1px solid #d4dfeb;padding:12px 0}
+#workbench .studioFold>summary {font-weight:650;color:#263856;cursor:pointer}
+#workbench .studioFold[open]>summary {margin-bottom:14px}
+#workbench #definition>h2 {margin:0;font-size:1.4rem}
+#workbench #definition>label {margin-bottom:4px}
