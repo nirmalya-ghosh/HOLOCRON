@@ -14,6 +14,7 @@ export default function Navigation() {
     <nav aria-label="Primary navigation">
       {destinations.map(([label, href]) => <a key={href} href={href}
         aria-current={location.pathname === href ? 'page' : undefined}>{label}</a>)}
+      <a href="https://github.com/nirmalya-ghosh/HOLOCRON" target="_blank" rel="noopener noreferrer" aria-label="GitHub repository (opens in a new tab)">GitHub <span aria-hidden="true">↗</span></a>
     </nav>
   </header>;
 }

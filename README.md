@@ -4,6 +4,8 @@
 
 [Try the interactive demo](https://codemargin.vercel.app/#studio) · [Open Setter Studio](https://codemargin.vercel.app/workbench) · [Browse practice problems](https://codemargin.vercel.app/practice) · [View contests](https://codemargin.vercel.app/contests)
 
+The **GitHub** link in the site navigation opens this repository in a new tab.
+
 ## Holocron Problem Statement 4
 
 **Adversarial Test Design and Offline Solution Validation Framework**
