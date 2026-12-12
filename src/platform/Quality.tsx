@@ -4,7 +4,7 @@ export default function Quality({result,apply}:{result:any,apply:(input:any)=>vo
  const {baseline,names,rows,recommendations}=result;
  const label=(ids:number[])=>ids.map(i=>names[i]).join(', ')||'None';
  return <article className="cpPanel"><h2>Test suite quality · {baseline.total}/100</h2>
- <p><strong>{baseline.accepted?'Accepted':'Rejected'}</strong> · Minimum {threshold}/100. Detection {baseline.detection}/80 · distinct reference outputs {baseline.variety}/20.</p>
+ <div className="qualityTrack" aria-hidden="true"><span style={{width:baseline.total+'%'}}/><i style={{left:threshold+'%'}}/></div><p><strong>{baseline.accepted?'Accepted':'Rejected'}</strong> · Minimum {threshold}/100. Detection {baseline.detection}/80 · distinct reference outputs {baseline.variety}/20.</p>
  <p>Detected {baseline.caught.length} of {names.length} modeled incorrect candidates. This score measures coverage of those implementations.</p>
  <details><summary>Scores for submitted tests</summary>{rows.map((r,i)=><p key={i}><code>{JSON.stringify(r.input)}</code> · {r.individual}/100 individually · detects {label(r.caught)}</p>)}</details>
  <h3>AI recommendations</h3><p>The local nearest-neighbor model explored {result.evaluated} inputs. Scores below are measured by executing each input against the reference and candidates.</p>

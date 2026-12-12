@@ -25,7 +25,7 @@ try{
  await page.getByRole('button',{name:'Run audit',exact:true}).click();
  await page.getByRole('heading',{name:'Window trace'}).waitFor();
  await page.getByRole('button',{name:'Approve and rerun',exact:true}).click();
- await page.getByText(/"status":"Wrong answer"/).first().waitFor();
+ await page.locator('.caseDetail.issue summary').filter({hasText:'Wrong answer'}).first().waitFor();
  await page.getByRole('button',{name:'Compare candidate coverage'}).click();
  await page.getByText('Compare coverage with tests removed').click();
  await page.getByRole('checkbox').last().uncheck();

@@ -9,13 +9,13 @@ export function validate(pack) {
 export function valid(a) {
   return Array.isArray(a) && a.length>0 && a.length<=1000 && a.every(x=>Number.isInteger(x)&&Math.abs(x)<=1000);
 }
-export async function compare(pack,input) {
+export async function compare(pack,input,metrics=undefined) {
   if (!await eligible(pack,input,valid)) return {input,status:'Invalid input'};
   let expected;
   try { expected=await execute(pack.reference,input,pack.k); if(pack.oracle && await execute(pack.oracle,input,pack.k)!==expected) return {input,status:'Inconclusive',detail:'Independent reference disagrees'}; }
   catch(e) { return {input,status:'Inconclusive',detail:'Reference: '+e.message}; }
   try {
-    const actual=await execute(pack.candidate,input,pack.k);
+    const actual=await execute(pack.candidate,input,pack.k,metrics);
     let pass=actual===expected; if(pack.checker){try{pass=await execute(pack.checker,{input,expected,actual},pack.k)===1}catch(e){return {input,status:'Inconclusive',detail:'Output checker failed'}}} return {input,expected,actual,status:pass?'Accepted':'Wrong answer'};
   } catch(e) { return {input,expected,status:e.message}; }
 }

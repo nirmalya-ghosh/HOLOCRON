@@ -4,6 +4,12 @@ CodeMargiN helps competitive programming problem setters find inputs that expose
 
 Use the [setter workbench](https://codemargin.vercel.app/workbench) and [practice library](https://codemargin.vercel.app/practice). See [workbench features, execution and verification](WORKBENCH.md).
 
+## Editors and execution insights
+
+Practice and Setter Studio provide editable JavaScript syntax coloring, line numbers, and labeled case results. Local direct runs show passed cases, candidate evaluation time, and the largest measured end-of-case QuickJS heap snapshot when available. Timing includes guest compilation and invocation. Heap snapshots describe the VM at measurement time; they do not measure peak process memory. Submission history summarizes the last 20 locally saved attempts per problem and compares consecutive runs on identical cases.
+
+The problem definition and sign-in controls are grouped separately. Blank or malformed sign-in addresses receive inline feedback before an authentication request can be sent.
+
 ## Interface and judging API
 
 The homepage compares a passing baseline with a real failing case. Practice, contests, the audit demo, and Setter Studio share responsive navigation. Studio section links jump to problem definition, evaluation, and publishing.
