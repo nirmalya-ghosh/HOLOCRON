@@ -1,5 +1,8 @@
 # Counterexample Lab
 
+Use the [setter workbench](https://counterexample-lab.vercel.app/workbench) and [practice library](https://counterexample-lab.vercel.app/practice). See [workbench features, execution and verification](WORKBENCH.md).
+
+## Original bundled demo release notes
 Live: https://counterexample-lab.vercel.app
 
 Demo: https://counterexample-lab.vercel.app/#studio
